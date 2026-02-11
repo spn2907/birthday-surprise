@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Happy Birthday 🎆</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    text-align: center;
+    color: white;
+    overflow-x: hidden;
+    background: radial-gradient(circle at bottom, #0f2027, #000000 80%);
+}
+
+/* Title */
+h1 {
+    margin-top: 40px;
+    font-size: 3rem;
+}
+div.a {
+  font-size: 170%;
+}
+
+/* Envelope */
+.envelope {
+    width: 220px;
+    height: 140px;
+    background: white;
+    margin: 100px auto;
+    position: relative;
+    cursor: pointer;
+    border-radius: 8px;
+}
+
+.envelope::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    border-left: 110px solid transparent;
+    border-right: 110px solid transparent;
+    border-top: 70px solid #f4a261;
+    transform-origin: top;
+    transition: transform 0.8s;
+}
+
+.envelope.open::before {
+    transform: rotateX(180deg);
+}
+
+/* Letter */
+.letter {
+    position: fixed;
+    bottom: -100%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 90%;
+    max-width: 500px;
+    height: 70%;
+    background: white;
+    border-radius: 15px;
+    padding: 20px;
+    overflow-y: auto;
+    transition: bottom 1s ease;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.5);
+    color: #333;
+    z-index: 10;
+}
+
+.letter.show {
+    bottom: 5%;
+}
+
+/* Photo inside letter as cube, properly positioned */
+.letter img {
+    display: block;
+    width: 150px;          /* cube width */
+    height: 150px;         /* cube height */
+    object-fit: cover;     /* cover the square */
+    border-radius: 12px;
+    margin: 20px auto 0 auto; /* centered horizontally, with some top margin */
+    opacity: 0;
+    transition: opacity 2s ease-in;
+    position: relative;    /* ensures it’s inside the letter box */
+    z-index: 5;            /* above letter background */
+}
+
+/* Canvas */
+canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+    z-index: 1;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Happy Birthday 🎉</h1>
+
+<div class="envelope" id="envelope"></div>
+
+<div class="letter" id="letter">
+    <h2>Dear Ajay❤️</h2>
+    <p>
+        <div class="a">Happy Birthday nana❤️🫂🎂✨</div><br><br>
+
+        I'm so much hoping that this will not be ur last bday that we celebrate together 🤞
+		Future etu tisukuveltundo telidhu but thanks inni rojulu anni baristhu natho naku thodu ga untunanduku.....
+		Future lo ela una ekkada una you'll be the best chapter that hpnd in my life for sure adi🥹.....
+        <br><br>
+
+        Gurtunda ni bday first time we celebrated together that's my happiest day in my life asala🥰......everything went so well inka na kalla mundu adi jarugutunatte kanipisthu untadi whenever I think about it.....hope🤞 adi niku anthe spcl ani......
+        <br><br>
+
+        Enduko telisinantha duram lo una kuda manam teliyanantha duram ayipoyaam ani ela untaama ani chala bayam bayam ga untadi....ah bayam tho nen chese prati gola baristhu vachaav chala ante chala thodu unnav.....
+		Enni tappulu chesina em avutuna thanks for being with me ardamcheskoni...
+		Chala cheppali ani undhi niku kani express cheyadame ravatledhu naku sorry for that 
+		Sorry for everytime I've hurt u
+        <br><br>
+		Niku em anipinchina nuv ela una if u ever wanna talk with someone I'm there for u life lo eppudu ayina
+		Thanks for being my support system, personal dairy📒, my listener🙂‍↔️, my everything♥️✨️<br>
+		Remember ur my priority....nuv tappa evar leru ah place evariki ivvalenu💖<br>
+		Roju ninnu chala miss avutha unta but iroju inka koncham extra ga miss avutu unta pakkana lenu ani.......miss u nana🫂<br>
+		I promise I'll be there for u n with u forever<br>
+		U r my Comfort person, Soft place, Best friend🫂, my Forever person❤️<br>
+		U r the one nana❤️<br> 
+		I love u chala ante chalaaaaaaaa cheppalenantha❤️<br><br>
+	</p>
+	<img src="photo.jpg" id="letterPhoto" alt="Our Photo">
+</div>
+    
+</div>
+
+<canvas id="fireworks"></canvas>
+
+<script>
+const envelope = document.getElementById("envelope");
+const letter = document.getElementById("letter");
+const letterPhoto = document.getElementById("letterPhoto");
+
+const canvas = document.getElementById("fireworks");
+const ctx = canvas.getContext("2d");
+
+function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+}
+resizeCanvas();
+window.addEventListener("resize", resizeCanvas);
+
+let particles = [];
+let hearts = [];
+let celebrationStarted = false;
+
+/* Envelope Click */
+envelope.addEventListener("click", () => {
+    envelope.classList.add("open");
+    letter.classList.add("show");
+
+    if (!celebrationStarted) {
+        celebrationStarted = true;
+        startCelebration();
+    }
+});
+
+/* Start 30-Second Celebration */
+function startCelebration() {
+    const duration = 100000; // 30 seconds
+    const interval = setInterval(() => {
+        createExplosion(
+            Math.random() * canvas.width,
+            Math.random() * canvas.height * 0.6
+        );
+        createHeart();
+    }, 350);
+
+    // Show photo after 3 seconds
+    setTimeout(() => {
+        letterPhoto.style.opacity = 1;
+    }, 3000);
+
+    setTimeout(() => {
+        clearInterval(interval);
+    }, duration);
+}
+
+/* Fireworks */
+function createExplosion(x, y) {
+    const color = `hsl(${Math.random()*360},100%,60%)`;
+
+    for (let i = 0; i < 80; i++) {
+        particles.push({
+            x,
+            y,
+            angle: Math.random() * 2 * Math.PI,
+            speed: Math.random() * 4 + 2,
+            alpha: 1,
+            color
+        });
+    }
+}
+
+/* Heart Confetti */
+function createHeart() {
+    hearts.push({
+        x: Math.random() * canvas.width,
+        y: -20,
+        size: Math.random() * 20 + 15,
+        speed: Math.random() * 2 + 1,
+        alpha: 1
+    });
+}
+
+function drawHeart(x, y, size, alpha) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(size / 20, size / 20);
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = "pink";
+
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.bezierCurveTo(0, -3, -5, -3, -5, 0);
+    ctx.bezierCurveTo(-5, 3, 0, 6, 0, 8);
+    ctx.bezierCurveTo(0, 6, 5, 3, 5, 0);
+    ctx.bezierCurveTo(5, -3, 0, -3, 0, 0);
+    ctx.fill();
+
+    ctx.restore();
+}
+
+/* Animation Loop */
+function animate() {
+    requestAnimationFrame(animate);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Firework particles
+    particles.forEach((p, index) => {
+        p.x += Math.cos(p.angle) * p.speed;
+        p.y += Math.sin(p.angle) * p.speed;
+        p.alpha -= 0.015;
+
+        ctx.globalAlpha = p.alpha;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 2, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (p.alpha <= 0) {
+            particles.splice(index, 1);
+        }
+    });
+
+    // Heart confetti
+    hearts.forEach((h, index) => {
+        h.y += h.speed;
+        h.alpha -= 0.003;
+
+        drawHeart(h.x, h.y, h.size, h.alpha);
+
+        if (h.y > canvas.height || h.alpha <= 0) {
+            hearts.splice(index, 1);
+        }
+    });
+
+    ctx.globalAlpha = 1;
+}
+
+animate();
+</script>
+
+</body>
+</html>
